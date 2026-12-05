@@ -788,4 +788,229 @@ private class TenantLeaseListControllerTest {
             'The returned primary tenant flag should match.'
         );
     }
+
+    /**
+     * Verifies that users with partial field-level access
+     * can retrieve lease associations without receiving
+     * inaccessible field values.
+     *
+     * Validates that Security.stripInaccessible() removes
+     * Monthly_Rent__c and Is_Primary_Tenant__c while
+     * preserving accessible lease and association details.
+     */
+    @IsTest
+    static void testGetLeasesWithPartialFieldAccess() {
+
+        // Arrange
+        Lease__c lease = [
+            SELECT Id, Name, Monthly_Rent__c
+            FROM Lease__c
+            LIMIT 1
+        ];
+
+        Tenant__c tenant = [
+            SELECT Id
+            FROM Tenant__c
+            LIMIT 1
+        ];
+
+        lease.Monthly_Rent__c = 1500;
+        update lease;
+
+        Tenant_Lease_Association__c tla =
+            new Tenant_Lease_Association__c(
+                Lease__c = lease.Id,
+                Tenant__c = tenant.Id,
+                Occupant_Type__c = 'Tenant',
+                Is_Primary_Tenant__c = true
+            );
+
+        insert tla;
+
+        User restrictedUser;
+
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+
+            restrictedUser = TestUtils.createUser(
+                'Minimum Access - Salesforce',
+                null
+            );
+
+            PermissionSet restrictedPS =
+                createPartialAccessPermissionSet();
+
+            insert new PermissionSetAssignment(
+                AssigneeId = restrictedUser.Id,
+                PermissionSetId = restrictedPS.Id
+            );
+        }
+
+        List<Tenant_Lease_Association__c> results;
+
+        // Act
+        Test.startTest();
+
+        System.runAs(restrictedUser) {
+
+            // Validate effective permissions before
+            // executing the controller.
+            Assert.isTrue(
+                Tenant_Lease_Association__c.SObjectType
+                    .getDescribe().isAccessible(),
+                'The user should have association object read access.'
+            );
+
+            Assert.isTrue(
+                Tenant_Lease_Association__c.Tenant__c
+                    .getDescribe().isAccessible(),
+                'The user should have access to the tenant lookup.'
+            );
+
+            Assert.isTrue(
+                Lease__c.SObjectType
+                    .getDescribe().isAccessible(),
+                'The user should have Lease object read access.'
+            );
+
+            Assert.isTrue(
+                Tenant_Lease_Association__c.Occupant_Type__c
+                    .getDescribe().isAccessible(),
+                'The user should have access to occupant type.'
+            );
+
+            Assert.isFalse(
+                Lease__c.Monthly_Rent__c
+                    .getDescribe().isAccessible(),
+                'The user should not have access to monthly rent.'
+            );
+
+            Assert.isFalse(
+                Tenant_Lease_Association__c.Is_Primary_Tenant__c
+                    .getDescribe().isAccessible(),
+                'The user should not have access to the primary tenant flag.'
+            );
+
+            results = TenantLeaseListController.getLeasesByTenantId(tenant.Id);
+        }
+
+        Test.stopTest();
+
+        // Assert
+        Assert.isNotNull(
+            results,
+            'The controller should return a non-null list.'
+        );
+
+        Assert.areEqual(
+            1,
+            results.size(),
+            'Partial FLS restrictions should not prevent record retrieval.'
+        );
+
+        Tenant_Lease_Association__c actual = results[0];
+
+        // Validate accessible information.
+        Assert.areEqual(
+            tla.Id,
+            actual.Id,
+            'The association ID should remain accessible.'
+        );
+
+        Assert.areEqual(
+            tla.Occupant_Type__c,
+            actual.Occupant_Type__c,
+            'The occupant type should remain accessible.'
+        );
+
+        Assert.isNotNull(
+            actual.Lease__r,
+            'The related lease should remain accessible.'
+        );
+
+        Assert.areEqual(
+            lease.Name,
+            actual.Lease__r.Name,
+            'The lease name should remain accessible.'
+        );
+
+        // Validate inaccessible information.
+        Assert.isFalse(
+            actual.getPopulatedFieldsAsMap()
+                .containsKey('Is_Primary_Tenant__c'),
+            'The inaccessible primary tenant field should be stripped.'
+        );
+
+        Assert.isFalse(
+            actual.Lease__r.getPopulatedFieldsAsMap()
+                .containsKey('Monthly_Rent__c'),
+            'The inaccessible monthly rent field should be stripped.'
+        );
+    }
+
+    /**
+     * Creates a temporary read-only permission set for
+     * testing partial field-level access.
+     *
+     * Intentionally excludes Monthly_Rent__c and
+     * Is_Primary_Tenant__c.
+     *
+     * @return The inserted temporary permission set.
+     */
+    private static PermissionSet createPartialAccessPermissionSet() {
+
+        PermissionSet restrictedPS = new PermissionSet(
+            Name = 'CocoNest_Test_Partial_Access',
+            Label = 'CocoNest Test Partial Access'
+        );
+
+        insert restrictedPS;
+
+        // Grant object-level read access.
+        List<ObjectPermissions> objectPermissions =
+            new List<ObjectPermissions>();
+
+        for (String objectName : new List<String>{
+            'Property__c',
+            'Lease__c',
+            'Tenant__c',
+            'Tenant_Lease_Association__c'
+        }) {
+
+            objectPermissions.add(
+                new ObjectPermissions(
+                    ParentId = restrictedPS.Id,
+                    SObjectType = objectName,
+                    PermissionsRead = true
+                )
+            );
+        }
+
+        insert objectPermissions;
+
+        // Grant access only to selected optional fields.
+        List<FieldPermissions> fieldPermissions =
+            new List<FieldPermissions>();
+
+        for (String fieldName : new List<String>{
+            'Lease__c.Status__c',
+            'Lease__c.Start_Date__c',
+            'Lease__c.End_Date__c',
+            'Tenant_Lease_Association__c.Occupant_Type__c'
+        }) {
+
+            fieldPermissions.add(
+                new FieldPermissions(
+                    ParentId = restrictedPS.Id,
+                    SObjectType = fieldName.substringBefore('.'),
+                    Field = fieldName,
+                    PermissionsRead = true,
+                    PermissionsEdit = false
+                )
+            );
+        }
+
+        insert fieldPermissions;
+
+        return restrictedPS;
+    }
 }

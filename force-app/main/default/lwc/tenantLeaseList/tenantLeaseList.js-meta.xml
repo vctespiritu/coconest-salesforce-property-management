@@ -5,4 +5,14 @@
     <targets>
         <target>lightning__RecordPage</target>
     </targets>
+    <targetConfigs>
+    <targetConfig targets="lightning__RecordPage">
+        <objects>
+            <object>Tenant__c</object>
+        </objects>
+        <supportedFormFactors>
+            <supportedFormFactor type="Large"/>
+        </supportedFormFactors>
+    </targetConfig>
+</targetConfigs>
 </LightningComponentBundle>

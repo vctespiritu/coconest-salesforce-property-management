@@ -68,12 +68,11 @@
     </types>
 
     <!-- Lightning Web Components -->
-    <!--
     <types>
-        <members>yourLwcName</members>
+        <members>tenantLeaseList</members>
         <name>LightningComponentBundle</name>
     </types>
-    -->
+    
 
     <!-- Tabs -->
     <types>
