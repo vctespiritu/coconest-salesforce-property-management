@@ -53,11 +53,15 @@
 
     <!-- Apex Classes -->
     <types>
+        <members>CocoNestExceptions</members>
+        <members>TenantLeaseListControllerTest</members>
+        <members>TenantLeaseListController</members>
+        <members>TenantLeaseAssociationConstant</members>
         <members>TenantLeaseAssociationSelector</members>
         <members>TenantLeaseAssociationService</members>
         <members>TenantLeaseAssociationServiceTest</members>
         <members>TenantLeaseAssociationTriggerHandler</members>
-        <members>testUtils</members>
+        <members>TestUtils</members>
         <members>TriggerDispatcher</members>
         <members>TriggerHandler</members>
         <name>ApexClass</name>

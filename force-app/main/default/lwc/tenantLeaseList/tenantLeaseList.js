@@ -1,6 +1,6 @@
 import { LightningElement, wire, api } from 'lwc';
 import FORM_FACTOR from '@salesforce/client/formFactor';
-import getLeases from '@salesforce/apex/TenantLeaseListController.getLeasesByTenantId';
+import getLeasesByTenantId from '@salesforce/apex/TenantLeaseListController.getLeasesByTenantId';
 
 const COLUMNS = [
     { label: 'Lease', fieldName: 'leaseUrl', type: 'url', typeAttributes: { label: { fieldName: 'Name' }, target: '_self' } },
@@ -26,7 +26,7 @@ export default class TenantLeaseList extends LightningElement {
         return FORM_FACTOR === 'Large';
     }
 
-    @wire(getLeases, { tenantId: '$recordId' })
+    @wire(getLeasesByTenantId, { tenantId: '$recordId' })
     wiredLeases({ data, error }){
 
         if(data) {

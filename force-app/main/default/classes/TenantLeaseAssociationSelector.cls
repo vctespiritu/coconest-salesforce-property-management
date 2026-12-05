@@ -35,11 +35,11 @@ public with sharing class TenantLeaseAssociationSelector {
      */
     public static List<Tenant_Lease_Association__c> getLeasesByTenantId(List<Id> tenantIds){
 
-        if( !Tenant_Lease_Association__c.SObjectType.getDescribe().IsAccessible() ||
+        if(!Tenant_Lease_Association__c.SObjectType.getDescribe().IsAccessible() ||
             !Tenant_Lease_Association__c.Tenant__c.getDescribe().IsAccessible()){
-            throw new CocoNestExceptions.AccessException(
-                'You do not have permission to retrieve tenant lease associations.'
-            );
+                throw new CocoNestExceptions.AccessException(
+                    'You do not have permission to retrieve tenant lease associations.'
+                );
         }
         
         List<Tenant_Lease_Association__c> records =  [

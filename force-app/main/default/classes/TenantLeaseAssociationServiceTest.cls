@@ -10,17 +10,7 @@ private class TenantLeaseAssociationServiceTest {
     @TestSetup
     static void makeData() {
 
-        List<Account> testAccounts = testUtils.CreateAccounts(1, 'Property Owner');
-        insert testAccounts;
-
-        List<Property__c> properties = testUtils.CreateProperties(1, testAccounts[0]);
-        insert properties;
-
-        List<Lease__c> leases = testUtils.CreateLeases(1, properties[0]);
-        insert leases;
-
-        List<Tenant__c> tenants = testUtils.CreateTenants(1);
-        insert tenants;
+        TestUtils.setupTenantLeaseTestData(1, 1);
     }
 
     @IsTest
@@ -108,7 +98,7 @@ private class TenantLeaseAssociationServiceTest {
         Lease__c lease = [SELECT Id FROM Lease__c LIMIT 1];
         Tenant__c primaryTenant = [SELECT Id FROM Tenant__c LIMIT 1];
 
-        List<Tenant__c> additionalTenants = testUtils.CreateTenants(1);
+        List<Tenant__c> additionalTenants = TestUtils.CreateTenants(1);
         insert additionalTenants;
 
         Tenant_Lease_Association__c primaryTla = new Tenant_Lease_Association__c(
@@ -189,7 +179,7 @@ private class TenantLeaseAssociationServiceTest {
         Lease__c lease = [SELECT Id FROM Lease__c LIMIT 1];
         Tenant__c primaryTenant = [SELECT Id FROM Tenant__c LIMIT 1];
 
-        List<Tenant__c> additionalTenants = testUtils.CreateTenants(2);
+        List<Tenant__c> additionalTenants = TestUtils.CreateTenants(2);
         insert additionalTenants;
 
         List<Tenant_Lease_Association__c> tlas = new List<Tenant_Lease_Association__c>{
@@ -259,7 +249,7 @@ private class TenantLeaseAssociationServiceTest {
         Lease__c lease = [SELECT Id FROM Lease__c LIMIT 1];
         Tenant__c firstTenant = [SELECT Id FROM Tenant__c LIMIT 1];
 
-        List<Tenant__c> additionalTenants = testUtils.CreateTenants(1);
+        List<Tenant__c> additionalTenants = TestUtils.CreateTenants(1);
         insert additionalTenants;
 
         Tenant_Lease_Association__c firstTla = new Tenant_Lease_Association__c(
@@ -324,7 +314,7 @@ private class TenantLeaseAssociationServiceTest {
         Lease__c lease = [SELECT Id FROM Lease__c LIMIT 1];
         Tenant__c firstTenant = [SELECT Id FROM Tenant__c LIMIT 1];
 
-        List<Tenant__c> additionalTenants = testUtils.CreateTenants(1);
+        List<Tenant__c> additionalTenants = TestUtils.CreateTenants(1);
         insert additionalTenants;
 
         Tenant_Lease_Association__c firstTla = new Tenant_Lease_Association__c(
@@ -428,7 +418,7 @@ private class TenantLeaseAssociationServiceTest {
 
         Tenant__c primaryTenant = [SELECT Id FROM Tenant__c LIMIT 1];
 
-        List<Tenant__c> nonPrimaryTenant = testUtils.CreateTenants(1);
+        List<Tenant__c> nonPrimaryTenant = TestUtils.CreateTenants(1);
         insert nonPrimaryTenant;
 
         Tenant_Lease_Association__c primaryTla = new Tenant_Lease_Association__c(
@@ -471,7 +461,7 @@ private class TenantLeaseAssociationServiceTest {
 
         Tenant__c primaryTenant = [SELECT Id FROM Tenant__c LIMIT 1];
 
-        List<Tenant__c> secondPrimaryTenant = testUtils.CreateTenants(1);
+        List<Tenant__c> secondPrimaryTenant = TestUtils.CreateTenants(1);
         insert secondPrimaryTenant;
 
         Tenant_Lease_Association__c primaryTla = new Tenant_Lease_Association__c(
@@ -514,7 +504,7 @@ private class TenantLeaseAssociationServiceTest {
 
         Tenant__c primaryTenant = [SELECT Id FROM Tenant__c LIMIT 1];
 
-        List<Tenant__c> secondPrimaryTenant = testUtils.CreateTenants(1);
+        List<Tenant__c> secondPrimaryTenant = TestUtils.CreateTenants(1);
         insert secondPrimaryTenant;
 
         List<Tenant_Lease_Association__c> tlas = new List<Tenant_Lease_Association__c>();
@@ -599,7 +589,7 @@ private class TenantLeaseAssociationServiceTest {
 
         Tenant__c primaryTenant = [SELECT Id FROM Tenant__c LIMIT 1];
 
-        List<Tenant__c> secondPrimaryTenant = testUtils.CreateTenants(1);
+        List<Tenant__c> secondPrimaryTenant = TestUtils.CreateTenants(1);
         insert secondPrimaryTenant;
 
         List<Tenant_Lease_Association__c> tlas = new List<Tenant_Lease_Association__c>();
@@ -647,10 +637,10 @@ private class TenantLeaseAssociationServiceTest {
 
         Property__c property = [SELECT Id FROM Property__c LIMIT 1];
 
-        List<Lease__c> leases = testUtils.CreateLeases(TenantLeaseAssociationConstant.BULK_SIZE, property);
+        List<Lease__c> leases = TestUtils.CreateLeases(TenantLeaseAssociationConstant.BULK_SIZE, property);
         insert leases;
 
-        List<Tenant__c> tenants = testUtils.CreateTenants(TenantLeaseAssociationConstant.BULK_SIZE);
+        List<Tenant__c> tenants = TestUtils.CreateTenants(TenantLeaseAssociationConstant.BULK_SIZE);
         insert tenants;
 
         List<Tenant_Lease_Association__c> associations =
@@ -708,10 +698,10 @@ private class TenantLeaseAssociationServiceTest {
 
         Property__c property = [SELECT Id FROM Property__c LIMIT 1];
 
-        List<Lease__c> leases = testUtils.CreateLeases(TenantLeaseAssociationConstant.BULK_SIZE, property);
+        List<Lease__c> leases = TestUtils.CreateLeases(TenantLeaseAssociationConstant.BULK_SIZE, property);
         insert leases;
 
-        List<Tenant__c> tenants = testUtils.CreateTenants(TenantLeaseAssociationConstant.BULK_SIZE);
+        List<Tenant__c> tenants = TestUtils.CreateTenants(TenantLeaseAssociationConstant.BULK_SIZE);
         insert tenants;
 
         List<Tenant_Lease_Association__c> associations =
@@ -761,10 +751,10 @@ private class TenantLeaseAssociationServiceTest {
 
         Property__c property = [SELECT Id FROM Property__c LIMIT 1];
 
-        List<Lease__c> leases = testUtils.CreateLeases(TenantLeaseAssociationConstant.BULK_SIZE, property);
+        List<Lease__c> leases = TestUtils.CreateLeases(TenantLeaseAssociationConstant.BULK_SIZE, property);
         insert leases;
 
-        List<Tenant__c> tenants = testUtils.CreateTenants(TenantLeaseAssociationConstant.BULK_SIZE);
+        List<Tenant__c> tenants = TestUtils.CreateTenants(TenantLeaseAssociationConstant.BULK_SIZE);
         insert tenants;
 
         List<Tenant_Lease_Association__c> associations =
@@ -822,10 +812,10 @@ private class TenantLeaseAssociationServiceTest {
 
         Property__c property = [SELECT Id FROM Property__c LIMIT 1];
 
-        List<Lease__c> leases = testUtils.CreateLeases(TenantLeaseAssociationConstant.BULK_SIZE, property);
+        List<Lease__c> leases = TestUtils.CreateLeases(TenantLeaseAssociationConstant.BULK_SIZE, property);
         insert leases;
 
-        List<Tenant__c> tenants = testUtils.CreateTenants(TenantLeaseAssociationConstant.BULK_SIZE);
+        List<Tenant__c> tenants = TestUtils.CreateTenants(TenantLeaseAssociationConstant.BULK_SIZE);
         insert tenants;
 
         List<Tenant_Lease_Association__c> associations = new List<Tenant_Lease_Association__c>();
@@ -874,10 +864,10 @@ private class TenantLeaseAssociationServiceTest {
 
         Property__c property = [SELECT Id FROM Property__c LIMIT 1];
 
-        List<Lease__c> leases = testUtils.CreateLeases(TenantLeaseAssociationConstant.BULK_SIZE, property);
+        List<Lease__c> leases = TestUtils.CreateLeases(TenantLeaseAssociationConstant.BULK_SIZE, property);
         insert leases;
 
-        List<Tenant__c> tenants = testUtils.CreateTenants(TenantLeaseAssociationConstant.BULK_SIZE);
+        List<Tenant__c> tenants = TestUtils.CreateTenants(TenantLeaseAssociationConstant.BULK_SIZE);
         insert tenants;
 
         List<Tenant_Lease_Association__c> primaryAssociations = new List<Tenant_Lease_Association__c>();
@@ -895,7 +885,7 @@ private class TenantLeaseAssociationServiceTest {
 
         insert primaryAssociations;
 
-        List<Tenant__c> nonPrimaryTenants = testUtils.CreateTenants(TenantLeaseAssociationConstant.BULK_SIZE);
+        List<Tenant__c> nonPrimaryTenants = TestUtils.CreateTenants(TenantLeaseAssociationConstant.BULK_SIZE);
         insert nonPrimaryTenants;
 
         List<Tenant_Lease_Association__c> nonPrimaryAssociations = new List<Tenant_Lease_Association__c>();
@@ -942,10 +932,10 @@ private class TenantLeaseAssociationServiceTest {
 
         Integer leaseCount = TenantLeaseAssociationConstant.BULK_SIZE / 2;
 
-        List<Lease__c> leases = testUtils.CreateLeases(leaseCount, property);
+        List<Lease__c> leases = TestUtils.CreateLeases(leaseCount, property);
         insert leases;
 
-        List<Tenant__c> tenants = testUtils.CreateTenants(
+        List<Tenant__c> tenants = TestUtils.CreateTenants(
             TenantLeaseAssociationConstant.BULK_SIZE
         );
         insert tenants;
