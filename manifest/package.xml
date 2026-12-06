@@ -53,31 +53,26 @@
 
     <!-- Apex Classes -->
     <types>
+        <members>CocoNestExceptions</members>
+        <members>TenantLeaseListControllerTest</members>
+        <members>TenantLeaseListController</members>
+        <members>TenantLeaseAssociationConstant</members>
         <members>TenantLeaseAssociationSelector</members>
         <members>TenantLeaseAssociationService</members>
         <members>TenantLeaseAssociationServiceTest</members>
         <members>TenantLeaseAssociationTriggerHandler</members>
-        <members>testUtils</members>
+        <members>TestUtils</members>
         <members>TriggerDispatcher</members>
         <members>TriggerHandler</members>
         <name>ApexClass</name>
     </types>
 
     <!-- Lightning Web Components -->
-    <!--
     <types>
-        <members>yourLwcName</members>
+        <members>tenantLeaseList</members>
         <name>LightningComponentBundle</name>
     </types>
-    -->
-
-    <!-- Flows -->
-    <!--
-    <types>
-        <members>Your_Flow_Name</members>
-        <name>Flow</name>
-    </types>
-    -->
+    
 
     <!-- Tabs -->
     <types>
