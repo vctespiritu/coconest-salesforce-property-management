@@ -8,6 +8,7 @@
         <apexClass>TenantLeaseListController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <description>Grants administrative access to CocoNest, including full CRUD permissions, elevated record access, applicable field permissions, and access to application functionality and Apex controllers.</description>
     <fieldPermissions>
         <editable>true</editable>
         <field>Lease__c.Auto_Renew__c</field>
@@ -21,6 +22,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Lease__c.Lease_Signed_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Lease__c.Lease_Term_Months__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -191,6 +197,16 @@
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>true</modifyAllRecords>
+        <object>Account</object>
+        <viewAllFields>false</viewAllFields>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>true</modifyAllRecords>
         <object>Lease__c</object>
         <viewAllFields>false</viewAllFields>
         <viewAllRecords>true</viewAllRecords>
@@ -253,4 +269,12 @@
         <tab>Tenant__c</tab>
         <visibility>Visible</visibility>
     </tabSettings>
+    <tabSettings>
+        <tab>standard-Account</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <userPermissions>
+        <enabled>true</enabled>
+        <name>LightningExperienceUser</name>
+    </userPermissions>
 </PermissionSet>
