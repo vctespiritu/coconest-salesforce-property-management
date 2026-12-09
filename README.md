@@ -2,7 +2,7 @@
 
 CocoNest is a Salesforce-based property management application for managing properties, leases, tenants, and the business rules that connect them.
 
-The project is being built as a realistic Salesforce application to demonstrate solution design, Apex development, Flow automation, data modeling, testing, security, deployment, and source-control practices.
+The project is being built as a realistic Salesforce application to demonstrate solution design, Apex development, Lightning Web Components (LWC), Flow automation, data modeling, automated testing, security, deployment, and source-control practices.
 
 > **Status:** Active development
 
@@ -21,10 +21,12 @@ Current functionality focuses on:
 - Primary tenant business rules
 - Salesforce Flow automation
 - Apex trigger architecture
-- Permission-based application access
+- Tenant Lease Summary Lightning Web Component
+- Persona-based application access and financial field restrictions
+- Apex and LWC Jest automated testing
 - Salesforce DX deployment
 
-Future development will expand the application into maintenance management, lease automation, reporting, and custom Lightning Web Components.
+Future development will expand the application into maintenance management, lease automation, reporting, integrations, and additional Lightning Web Components.
 
 ## Screenshots
 
@@ -125,9 +127,7 @@ This allows a tenant to retain lease history across multiple rental agreements w
 
 A lease with tenant associations must maintain a primary tenant.
 
-The current Apex implementation validates primary-tenant relationships during Tenant Lease Association insert and update operations.
-
-The feature is being expanded to enforce the complete business rule across all relevant record operations.
+Apex validates Tenant Lease Association inserts, updates, and deletes to prevent a lease with associations from losing its primary tenant. Multiple primary tenants are supported, and a primary-tenant handoff within the same DML operation is allowed.
 
 ---
 
@@ -157,7 +157,10 @@ Current Apex components include:
 - `TenantLeaseAssociationService`
 - `TenantLeaseAssociationSelector`
 - `TenantLeaseAssociationServiceTest`
-- `testUtils`
+- `TenantLeaseListController`
+- `TenantLeaseListControllerTest`
+- `CocoNestExceptions`
+- `TestUtils`
 
 The goal of this structure is to keep trigger logic lightweight, centralize business rules, and separate SOQL access from application logic.
 
@@ -197,25 +200,44 @@ The project intentionally uses both Flow and Apex depending on the complexity of
 
 ---
 
+## Lightning Web Components
+
+### Tenant Lease Summary
+
+The `tenantLeaseList` component displays a tenant's lease history directly on the Tenant record page using a desktop Lightning datatable. It includes links to leases and properties, lease status, dates, monthly rent (when accessible), primary tenant status, and occupant type.
+
+- Reactive Apex wire integration and loading, empty, and error states.
+- Record navigation via `NavigationMixin.GenerateUrl()`.
+- Protection against stale asynchronous responses when the record changes.
+- Apex field-level security enforcement using `Security.stripInaccessible()`; inaccessible rent values are omitted. The Rent column currently remains visible.
+- Desktop support; mobile and tablet rendering are not implemented.
+- Jest coverage for wire responses, navigation, loading/error states, and form-factor behavior.
+
+---
+
 ## Security and Access
 
-The project includes the:
+CocoNest uses permission sets to define three application personas, with a Minimum Access - Salesforce profile recommended as the baseline for business users.
 
-```text
-CocoNest_Admin_User_Access
-```
+| Permission | Administrator | Property Manager | Property Assistant |
+| --- | --- | --- | --- |
+| Create, read, edit business records | Yes | Yes | Yes |
+| Delete business records | Yes | No | No |
+| View All / Modify All Records | Yes | No | No |
+| Access configured financial fields | Yes | Yes | No |
+| Lightning application and controller access | Yes | Yes | Yes |
 
-permission set.
+Permission sets:
 
-It provides access to CocoNest application metadata including:
+- `CocoNest_Admin_User_Access`
+- `CocoNest_Manager_User_Access`
+- `CocoNest_Assistant_User_Access`
 
-- Application visibility
-- Custom objects
-- Fields
-- Tabs
-- Account record types
+All three configure access to Account, Property, Tenant, Lease, and Tenant Lease Association, applicable fields, tabs, Account record types, and the Tenant Lease Summary controller. The assistant permission set does not grant access to monthly rent, security deposit, rental income, special terms, or Account Annual Revenue.
 
-This reduces the amount of manual Salesforce configuration required after deployment.
+Permissions are additive: effective access depends on the user's profile and other assignments. Existing public and parent-controlled sharing is retained; private ownership-based access is planned, not implemented.
+
+The Apex selector uses inherited sharing and an explicit system-mode query followed by `Security.stripInaccessible(AccessType.READABLE, records)` to sanitize returned fields. The controller uses sharing enforcement; the selector also checks access to its root object and filter field.
 
 ---
 
@@ -260,7 +282,7 @@ The project currently uses:
 - ESLint
 - Husky
 - lint-staged
-- Jest tooling for future LWC testing
+- LWC Jest (`@salesforce/sfdx-lwc-jest`)
 
 ---
 
@@ -285,7 +307,7 @@ sf org assign permset \
     --target-org coconest-dev
 ```
 
-The permission set is assigned to the Salesforce user associated with the authenticated CLI connection for the specified org.
+The command assigns administrator access to the authenticated Salesforce user. For business users, assign the appropriate administrator, manager, or assistant permission set to a minimum-access user; avoid combining personas when testing restrictions.
 
 ---
 
@@ -299,7 +321,18 @@ sf apex run test \
     --wait 20
 ```
 
-The Tenant Lease Association test suite uses real insert and update DML to validate the trigger execution path, including successful, failing, and 200-record bulk scenarios.
+The Tenant Lease Association test suite uses real DML to validate trigger execution, primary-tenant protection, bulk operations, and primary-tenant handoffs. Controller tests cover lease retrieval and access restrictions.
+
+## Running LWC Jest Tests
+
+```bash
+npm ci
+npm run test:unit
+# Optional coverage report
+npm run test:unit:coverage
+```
+
+Jest tests exercise rendering, wire emissions, navigation, asynchronous state handling, and desktop/mobile/tablet behavior.
 
 ---
 
@@ -307,17 +340,17 @@ The Tenant Lease Association test suite uses real insert and update DML to valid
 
 Planned functionality includes:
 
-- Complete enforcement of exactly one primary tenant per lease
-- Primary tenant delete protection
 - Prevention of overlapping active leases
 - Automated lease-status processing
 - Maintenance Request management
 - Property and lease dashboards
-- Role-based Property Manager access
-- Tenant Lease List LWC
+- Ownership-based record sharing
+- Custom Labels for user-facing messages
 - Property Lease Summary LWC
 - Maintenance Request Quick Create LWC
-- Jest tests for Lightning Web Components
+- Additional LWC functionality and Jest coverage
+- Asynchronous Apex (Queueable, Batch, Scheduled)
+- REST integrations, Named Credentials, and Platform Events
 - GitHub Actions CI
 - Automated deployment validation
 
@@ -332,7 +365,8 @@ CocoNest is intended to demonstrate how I approach real Salesforce application d
 - Choosing between Flow and Apex
 - Building bulk-safe Apex
 - Separating trigger, service, and data-access responsibilities
-- Writing automated tests
+- Building LWCs with secure Apex integrations
+- Writing automated Apex and Jest tests
 - Managing permissions through metadata
 - Using Git feature branches and Pull Requests
 - Building reproducible Salesforce deployments
@@ -345,6 +379,6 @@ The application will continue evolving as additional property-management workflo
 
 **Victor Espiritu**
 
-Salesforce Developer focused on Apex, automation, Salesforce data architecture, testing, and scalable application design.
+Salesforce Developer focused on Apex, LWC, automation, Salesforce data architecture, security, testing, and scalable application design.
 
 GitHub: [@vctespiritu](https://github.com/vctespiritu)
