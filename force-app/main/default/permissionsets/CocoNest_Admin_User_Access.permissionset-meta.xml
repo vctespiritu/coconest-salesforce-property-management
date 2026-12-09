@@ -8,6 +8,7 @@
         <apexClass>TenantLeaseListController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <description>Grants administrative access to CocoNest, including full CRUD permissions, elevated record access, applicable field permissions, and access to application functionality and Apex controllers.</description>
     <fieldPermissions>
         <editable>true</editable>
         <field>Lease__c.Auto_Renew__c</field>
@@ -21,6 +22,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Lease__c.Lease_Signed_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Lease__c.Lease_Term_Months__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

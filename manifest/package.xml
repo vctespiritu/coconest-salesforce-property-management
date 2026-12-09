@@ -73,7 +73,6 @@
         <name>LightningComponentBundle</name>
     </types>
     
-
     <!-- Tabs -->
     <types>
         <members>Property__c</members>
@@ -91,6 +90,7 @@
     <!-- Permission Set -->
     <types>
         <members>CocoNest_Admin_User_Access</members>
+        <members>CocoNest_Manager_User_Access</members>
         <name>PermissionSet</name>
     </types>
 
